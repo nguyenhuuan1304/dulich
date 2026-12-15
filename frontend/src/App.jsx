@@ -1,122 +1,178 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { queryClient } from '@/lib/queryClient';
+import { AdminLayout } from './components/AdminLayout';
+import { WorkspaceLayout } from './components/WorkspaceLayout';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AdminApprovalsPage } from './pages/admin/AdminApprovalsPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminLeadsPage } from './pages/admin/AdminLeadsPage';
+import { AdminReportsPage } from './pages/admin/AdminReportsPage';
+import { AdminToursPage } from './pages/admin/AdminToursPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { FirstChangePasswordPage } from './pages/FirstChangePasswordPage';
+import { LoginPage } from './pages/LoginPage';
+import { WorkspaceBoardPage } from './pages/workspace/WorkspaceBoardPage';
+import {
+  WorkspaceFinancePage,
+  WorkspaceLeadsPage,
+  WorkspaceRequestsPage,
+  WorkspaceToursPage,
+} from './pages/workspace/WorkspaceSubPages';
 
-function App() {
-  const [count, setCount] = useState(0)
-
+function FullScreenSpinner() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div className="flex min-h-screen items-center justify-center bg-[#f4f7fa] text-sm font-medium text-slate-500">
+      Đang khởi tạo phiên làm việc...
+    </div>
+  );
 }
 
-export default App
+function GuestOnlyRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <FullScreenSpinner />;
+  if (user) {
+    if (user.mustChangePassword) {
+      return <Navigate to="/first-change-password" replace />;
+    }
+    return (
+      <Navigate
+        to={user.role === 'ADMIN' ? '/admin/dashboard' : '/workspace'}
+        replace
+      />
+    );
+  }
+  return children;
+}
+
+function FirstChangeRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <FullScreenSpinner />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!user.mustChangePassword) {
+    return (
+      <Navigate
+        to={user.role === 'ADMIN' ? '/admin/dashboard' : '/workspace'}
+        replace
+      />
+    );
+  }
+  return children;
+}
+
+function ProtectedRoute({ allowedRoles, children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <FullScreenSpinner />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword) {
+    return <Navigate to="/first-change-password" replace />;
+  }
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return (
+      <Navigate
+        to={user.role === 'ADMIN' ? '/admin/dashboard' : '/workspace'}
+        replace
+      />
+    );
+  }
+  return children;
+}
+
+function RootRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return <FullScreenSpinner />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword) {
+    return <Navigate to="/first-change-password" replace />;
+  }
+  return (
+    <Navigate
+      to={user.role === 'ADMIN' ? '/admin/dashboard' : '/workspace'}
+      replace
+    />
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+          <Route path="/" element={<RootRedirect />} />
+
+          <Route
+            path="/login"
+            element={
+              <GuestOnlyRoute>
+                <LoginPage />
+              </GuestOnlyRoute>
+            }
+          />
+
+          <Route
+            path="/first-change-password"
+            element={
+              <FirstChangeRoute>
+                <FirstChangePasswordPage />
+              </FirstChangeRoute>
+            }
+          />
+
+          {/* Executive View: Giám đốc / Admin */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="approvals" element={<AdminApprovalsPage />} />
+            <Route path="leads" element={<AdminLeadsPage />} />
+            <Route path="tours" element={<AdminToursPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="reports" element={<AdminReportsPage />} />
+          </Route>
+
+          {/* Employee View: Workspace & Task Execution */}
+          <Route
+            path="/workspace"
+            element={
+              <ProtectedRoute
+                allowedRoles={['SALE', 'DIEU_HANH', 'KE_TOAN', 'QUAN_LY']}
+              >
+                <WorkspaceLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<WorkspaceBoardPage />} />
+            <Route
+              path="leads"
+              element={
+                <ProtectedRoute allowedRoles={['SALE', 'QUAN_LY']}>
+                  <WorkspaceLeadsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="finance"
+              element={
+                <ProtectedRoute allowedRoles={['KE_TOAN', 'QUAN_LY']}>
+                  <WorkspaceFinancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="requests" element={<WorkspaceRequestsPage />} />
+            <Route path="tours" element={<WorkspaceToursPage />} />
+          </Route>
+
+          <Route path="*" element={<RootRedirect />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+    </QueryClientProvider>
+  );
+}
