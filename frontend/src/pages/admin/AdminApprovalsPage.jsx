@@ -16,7 +16,8 @@ import {
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { apiRequest, formatVND, ROLE_META } from '@/lib/api';
+import { apiRequest, ROLE_META } from '@/lib/api';
+import { formatVND } from '@/lib/currency';
 import { queryKeys } from '@/lib/queryClient';
 
 const TYPE_META = {

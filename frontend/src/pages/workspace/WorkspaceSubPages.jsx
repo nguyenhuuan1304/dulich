@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { CurrencyInput } from '@/components/ui/currency-input';
 import {
   Dialog,
   DialogContent,
@@ -32,7 +33,8 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, formatVND } from '@/lib/api';
+import { apiRequest } from '@/lib/api';
+import { formatVND } from '@/lib/currency';
 import { queryKeys } from '@/lib/queryClient';
 
 export function WorkspaceLeadsPage() {
@@ -327,13 +329,13 @@ export function WorkspaceRequestsPage() {
               />
             </div>
             <div className="space-y-1">
-              <Label>Số tiền (đ) *</Label>
-              <Input
-                type="number"
+              <Label>Số tiền (VNĐ) *</Label>
+              <CurrencyInput
+                format
                 required
                 min={1000}
                 value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                onValueChange={(val) => setForm({ ...form, amount: val })}
               />
             </div>
             <div className="space-y-1">
@@ -394,33 +396,44 @@ export function WorkspaceFinancePage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {transactions.map((t) => (
-              <TableRow key={t.id} className="text-xs">
-                <TableCell className="pl-5 text-muted-foreground tabular-nums">
-                  {t.tx_date}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={t.tx_type === 'THU' ? 'success' : 'destructive'}>
-                    {t.tx_type}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <p className="font-semibold text-foreground">{t.category}</p>
-                  <p className="text-muted-foreground">{t.description}</p>
-                </TableCell>
-                <TableCell className="font-mono text-muted-foreground">
-                  {t.booking_code || '—'}
-                </TableCell>
+            {transactions.length === 0 ? (
+              <TableRow>
                 <TableCell
-                  className={`pr-5 text-right font-bold tabular-nums ${
-                    t.tx_type === 'THU' ? 'text-emerald-700' : 'text-rose-700'
-                  }`}
+                  colSpan={5}
+                  className="py-10 text-center text-xs text-muted-foreground"
                 >
-                  {t.tx_type === 'THU' ? '+' : '-'}
-                  {formatVND(t.amount)}
+                  Chưa có giao dịch Thu / Chi nào.
                 </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              transactions.map((t) => (
+                <TableRow key={t.id} className="text-xs">
+                  <TableCell className="pl-5 text-muted-foreground tabular-nums">
+                    {t.tx_date}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={t.tx_type === 'THU' ? 'success' : 'destructive'}>
+                      {t.tx_type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <p className="font-semibold text-foreground">{t.category}</p>
+                    <p className="text-muted-foreground">{t.description}</p>
+                  </TableCell>
+                  <TableCell className="font-mono text-muted-foreground">
+                    {t.booking_code || '—'}
+                  </TableCell>
+                  <TableCell
+                    className={`pr-5 text-right font-bold tabular-nums ${
+                      t.tx_type === 'THU' ? 'text-emerald-700' : 'text-rose-700'
+                    }`}
+                  >
+                    {t.tx_type === 'THU' ? '+' : '-'}
+                    {formatVND(t.amount)}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </Card>
@@ -446,28 +459,36 @@ export function WorkspaceToursPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {tours.map((t) => (
-          <Card key={t.id}>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <span className="font-mono text-xs font-bold text-primary">
-                    {t.code}
-                  </span>
-                  <h3 className="mt-1 text-sm font-bold text-foreground">
-                    {t.name}
-                  </h3>
-                </div>
-                <span className="text-sm font-bold text-emerald-700 tabular-nums">
-                  {formatVND(t.price_per_pax)}
-                </span>
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">
-                {t.duration} · {t.departure_schedule}
-              </p>
+        {tours.length === 0 ? (
+          <Card className="md:col-span-2">
+            <CardContent className="py-12 text-center text-sm text-muted-foreground">
+              Chưa có sản phẩm Tour nào trong danh mục.
             </CardContent>
           </Card>
-        ))}
+        ) : (
+          tours.map((t) => (
+            <Card key={t.id}>
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="font-mono text-xs font-bold text-primary">
+                      {t.code}
+                    </span>
+                    <h3 className="mt-1 text-sm font-bold text-foreground">
+                      {t.name}
+                    </h3>
+                  </div>
+                  <span className="text-sm font-bold text-emerald-700 tabular-nums">
+                    {formatVND(t.price_per_pax)}
+                  </span>
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {t.duration} · {t.departure_schedule}
+                </p>
+              </CardContent>
+            </Card>
+          ))
+        )}
       </div>
     </div>
   );

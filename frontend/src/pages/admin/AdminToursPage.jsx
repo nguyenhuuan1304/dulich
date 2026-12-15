@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { CurrencyInput } from '@/components/ui/currency-input';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { apiRequest, formatVND } from '@/lib/api';
+import { apiRequest } from '@/lib/api';
+import { formatVND } from '@/lib/currency';
 import { queryKeys } from '@/lib/queryClient';
 
 export function AdminToursPage() {
@@ -87,45 +89,53 @@ export function AdminToursPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {tours.map((t) => (
-          <Card key={t.id}>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-primary">
-                      {t.code}
-                    </span>
-                    <Badge variant={t.tour_type === 'DOAN' ? 'purple' : 'info'}>
-                      {t.tour_type === 'DOAN' ? 'Tour Đoàn' : 'Tour Ghép'}
-                    </Badge>
-                  </div>
-                  <h3 className="mt-2 text-base font-bold text-foreground">
-                    {t.name}
-                  </h3>
-                </div>
-
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Đơn giá / khách</p>
-                  <p className="text-base font-bold text-emerald-700 tabular-nums">
-                    {formatVND(t.price_per_pax)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {t.duration}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" />
-                  {t.departure_schedule}
-                </span>
-              </div>
+        {tours.length === 0 ? (
+          <Card className="md:col-span-2">
+            <CardContent className="py-12 text-center text-sm text-muted-foreground">
+              Chưa có sản phẩm Tour nào. Nhấn &ldquo;Thêm sản phẩm Tour&rdquo; để khởi tạo.
             </CardContent>
           </Card>
-        ))}
+        ) : (
+          tours.map((t) => (
+            <Card key={t.id}>
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-primary">
+                        {t.code}
+                      </span>
+                      <Badge variant={t.tour_type === 'DOAN' ? 'purple' : 'info'}>
+                        {t.tour_type === 'DOAN' ? 'Tour Đoàn' : 'Tour Ghép'}
+                      </Badge>
+                    </div>
+                    <h3 className="mt-2 text-base font-bold text-foreground">
+                      {t.name}
+                    </h3>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="text-xs text-muted-foreground">Đơn giá / khách</p>
+                    <p className="text-base font-bold text-emerald-700 tabular-nums">
+                      {formatVND(t.price_per_pax)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-3 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" />
+                    {t.duration}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {t.departure_schedule}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -184,13 +194,14 @@ export function AdminToursPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Giá / khách (đ)</Label>
-                <Input
-                  type="number"
+                <Label>Giá / khách (VNĐ)</Label>
+                <CurrencyInput
+                  format
                   required
+                  min={0}
                   value={form.pricePerPax}
-                  onChange={(e) =>
-                    setForm({ ...form, pricePerPax: e.target.value })
+                  onValueChange={(val) =>
+                    setForm({ ...form, pricePerPax: val })
                   }
                 />
               </div>

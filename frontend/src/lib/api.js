@@ -143,20 +143,7 @@ export const STAGE_META = {
   },
 };
 
-export function formatVND(amount) {
-  return `${Number(amount || 0).toLocaleString('vi-VN')} đ`;
-}
-
-export function formatMillions(amount) {
-  const num = Number(amount || 0);
-  if (Math.abs(num) >= 1_000_000_000) {
-    return `${(num / 1_000_000_000).toFixed(2)} tỷ`;
-  }
-  if (Math.abs(num) >= 1_000_000) {
-    return `${(num / 1_000_000).toFixed(1)} tr`;
-  }
-  return formatVND(num);
-}
+export { formatCompactVND as formatMillions, formatVND } from '@/lib/currency';
 
 export function getInitials(fullName = '') {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);

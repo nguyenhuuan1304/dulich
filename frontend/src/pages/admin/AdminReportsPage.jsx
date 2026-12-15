@@ -12,7 +12,8 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, formatVND } from '@/lib/api';
+import { apiRequest } from '@/lib/api';
+import { formatVND } from '@/lib/currency';
 import { queryKeys } from '@/lib/queryClient';
 
 export function AdminReportsPage() {
@@ -98,43 +99,54 @@ export function AdminReportsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {transactions.map((tx) => (
-                  <TableRow key={tx.id}>
-                    <TableCell className="pl-5 text-xs text-muted-foreground tabular-nums">
-                      {tx.tx_date}
-                    </TableCell>
-                    <TableCell>
-                      {tx.tx_type === 'THU' ? (
-                        <Badge variant="success">
-                          <ArrowDownLeft className="h-3 w-3" />
-                          Thu
-                        </Badge>
-                      ) : (
-                        <Badge variant="destructive">
-                          <ArrowUpRight className="h-3 w-3" />
-                          Chi
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <p className="text-xs font-semibold text-foreground">
-                        {tx.category}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{tx.description}</p>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-600">
-                      {tx.booking_code || '—'}
-                    </TableCell>
+                {transactions.length === 0 ? (
+                  <TableRow>
                     <TableCell
-                      className={`pr-5 text-right text-xs font-bold tabular-nums ${
-                        tx.tx_type === 'THU' ? 'text-emerald-700' : 'text-rose-700'
-                      }`}
+                      colSpan={5}
+                      className="py-10 text-center text-xs text-muted-foreground"
                     >
-                      {tx.tx_type === 'THU' ? '+' : '-'}
-                      {formatVND(tx.amount)}
+                      Chưa có giao dịch Thu / Chi nào.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  transactions.map((tx) => (
+                    <TableRow key={tx.id}>
+                      <TableCell className="pl-5 text-xs text-muted-foreground tabular-nums">
+                        {tx.tx_date}
+                      </TableCell>
+                      <TableCell>
+                        {tx.tx_type === 'THU' ? (
+                          <Badge variant="success">
+                            <ArrowDownLeft className="h-3 w-3" />
+                            Thu
+                          </Badge>
+                        ) : (
+                          <Badge variant="destructive">
+                            <ArrowUpRight className="h-3 w-3" />
+                            Chi
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-xs font-semibold text-foreground">
+                          {tx.category}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{tx.description}</p>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs text-slate-600">
+                        {tx.booking_code || '—'}
+                      </TableCell>
+                      <TableCell
+                        className={`pr-5 text-right text-xs font-bold tabular-nums ${
+                          tx.tx_type === 'THU' ? 'text-emerald-700' : 'text-rose-700'
+                        }`}
+                      >
+                        {tx.tx_type === 'THU' ? '+' : '-'}
+                        {formatVND(tx.amount)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </Card>

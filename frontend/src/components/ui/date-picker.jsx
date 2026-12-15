@@ -29,17 +29,29 @@ export function DatePicker({
     return isValid(parsed) ? parsed : undefined;
   })();
 
+  const [displayMonth, setDisplayMonth] = useState(
+    () => selectedDate || new Date(),
+  );
+
+  const handleOpenChange = (nextOpen) => {
+    if (nextOpen && selectedDate) {
+      setDisplayMonth(selectedDate);
+    }
+    setOpen(nextOpen);
+  };
+
   const handleSelect = (date) => {
     if (!date) {
       onChange?.('');
     } else {
       onChange?.(format(date, 'yyyy-MM-dd'));
+      setDisplayMonth(date);
       setOpen(false);
     }
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover modal={true} open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -62,8 +74,10 @@ export function DatePicker({
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
+          captionLayout="dropdown"
           selected={selectedDate}
-          defaultMonth={selectedDate}
+          month={displayMonth}
+          onMonthChange={setDisplayMonth}
           onSelect={handleSelect}
         />
       </PopoverContent>

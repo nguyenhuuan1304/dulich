@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { CurrencyInput } from '@/components/ui/currency-input';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
@@ -30,7 +31,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { apiRequest, formatVND } from '@/lib/api';
+import { apiRequest } from '@/lib/api';
+import { formatVND } from '@/lib/currency';
 import { queryKeys } from '@/lib/queryClient';
 
 const LEAD_STATUS = {
@@ -188,6 +190,12 @@ export function AdminLeadsPage() {
               <TableRow>
                 <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
                   Đang tải danh sách Lead...
+                </TableCell>
+              </TableRow>
+            ) : leads.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                  Chưa có Lead nào. Nhấn &ldquo;Tiếp nhận Lead mới&rdquo; để thêm dữ liệu.
                 </TableCell>
               </TableRow>
             ) : (
@@ -356,14 +364,13 @@ export function AdminLeadsPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Giá trị dự kiến (đ)</Label>
-                <Input
-                  type="number"
+                <Label>Giá trị dự kiến (VNĐ)</Label>
+                <CurrencyInput
+                  format
                   min={0}
-                  step={100000}
                   value={form.estimatedValue}
-                  onChange={(e) =>
-                    setForm({ ...form, estimatedValue: e.target.value })
+                  onValueChange={(val) =>
+                    setForm({ ...form, estimatedValue: val })
                   }
                 />
               </div>

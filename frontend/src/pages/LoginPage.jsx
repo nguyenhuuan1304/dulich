@@ -9,15 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/context/AuthContext';
 
-const DEMO_ACCOUNTS = [
-  { label: 'Giám đốc (Root)', username: 'admin.giamdoc', pass: 'Admin@1234', role: 'Executive View' },
-  { label: 'Sale (Lần đầu đổi pass)', username: 'sale.an', pass: 'User@1234', role: 'Forced Change PW' },
-  { label: 'Sale (Đang hoạt động)', username: 'sale.bao', pass: 'User@1234', role: 'Workspace' },
-  { label: 'Điều hành tour', username: 'dieuhanh.tuan', pass: 'User@1234', role: 'Workspace' },
-  { label: 'Kế toán', username: 'ketoan.ha', pass: 'User@1234', role: 'Workspace' },
-  { label: 'Quản lý chung', username: 'quanly.linh', pass: 'User@1234', role: 'Workspace' },
-];
-
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -29,7 +20,6 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showForgotInfo, setShowForgotInfo] = useState(false);
-  const [showDemoPicker, setShowDemoPicker] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -203,38 +193,6 @@ export function LoginPage() {
               Hệ thống chỉ dành cho nhân sự nội bộ. Nếu chưa có tài khoản, vui lòng liên hệ trực tiếp Giám đốc (Admin) để được khởi tạo.
             </span>
           </Alert>
-
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={() => setShowDemoPicker(!showDemoPicker)}
-              className="text-[11px] font-medium text-muted-foreground hover:text-primary"
-            >
-              {showDemoPicker ? 'Ẩn danh sách tài khoản test' : 'Điền nhanh tài khoản test hệ thống'}
-            </button>
-
-            {showDemoPicker && (
-              <div className="mt-2.5 grid grid-cols-1 gap-1.5 rounded-xl border border-border bg-secondary/50 p-2.5 text-left sm:grid-cols-2">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.username}
-                    type="button"
-                    onClick={() => {
-                      setUsername(acc.username);
-                      setPassword(acc.pass);
-                      setError('');
-                    }}
-                    className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-left transition hover:border-primary hover:bg-accent/30"
-                  >
-                    <div className="text-[11px] font-semibold text-foreground">{acc.label}</div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {acc.username} · {acc.role}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

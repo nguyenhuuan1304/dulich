@@ -43,6 +43,12 @@ describe('Travel ERP RBAC & Workflow (e2e)', () => {
     expect(res.body.user.isRoot).toBe(true);
     expect(res.body.user.mustChangePassword).toBe(false);
     adminToken = res.body.accessToken;
+
+    const usersRes = await request(app.getHttpServer())
+      .get('/api/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect(usersRes.body.stats.total).toBe(1);
   });
 
   it('allows Giám đốc to create a staff account with mustChangePassword=true', async () => {
@@ -111,25 +117,74 @@ describe('Travel ERP RBAC & Workflow (e2e)', () => {
   });
 
   it('blocks locked accounts from logging in', async () => {
+    const createLocked = await request(app.getHttpServer())
+      .post('/api/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        username: 'quanly.locked',
+        fullName: 'Quản lý Bị Khóa',
+        role: 'QUAN_LY',
+        defaultPassword: 'User@1234',
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .patch(`/api/users/${createLocked.body.user.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'LOCKED' })
+      .expect(200);
+
     await request(app.getHttpServer())
       .post('/api/auth/login')
-      .send({ username: 'quanly.nam', password: 'User@1234' })
+      .send({ username: 'quanly.locked', password: 'User@1234' })
       .expect(403);
   });
 
   it('runs end-to-end approval & 4-stage workflow across Sale -> Điều hành -> Kế toán -> Giám đốc', async () => {
-    // Login Điều hành & Kế toán
-    const opRes = await request(app.getHttpServer())
-      .post('/api/auth/login')
-      .send({ username: 'dieuhanh.tuan', password: 'User@1234' })
+    // Giám đốc tạo tài khoản Điều hành & Kế toán và nhân viên đổi mật khẩu lần đầu
+    await request(app.getHttpServer())
+      .post('/api/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        username: 'dieuhanh.test1',
+        fullName: 'Điều hành Test',
+        role: 'DIEU_HANH',
+        defaultPassword: 'User@1234',
+      })
       .expect(201);
-    operatorToken = opRes.body.accessToken;
 
-    const accRes = await request(app.getHttpServer())
-      .post('/api/auth/login')
-      .send({ username: 'ketoan.ha', password: 'User@1234' })
+    await request(app.getHttpServer())
+      .post('/api/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        username: 'ketoan.test1',
+        fullName: 'Kế toán Test',
+        role: 'KE_TOAN',
+        defaultPassword: 'User@1234',
+      })
       .expect(201);
-    accountantToken = accRes.body.accessToken;
+
+    const opLogin = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ username: 'dieuhanh.test1', password: 'User@1234' })
+      .expect(201);
+    const opChange = await request(app.getHttpServer())
+      .post('/api/auth/first-change-password')
+      .set('Authorization', `Bearer ${opLogin.body.accessToken}`)
+      .send({ newPassword: 'NewOp@2026', confirmPassword: 'NewOp@2026' })
+      .expect(201);
+    operatorToken = opChange.body.accessToken;
+
+    const accLogin = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ username: 'ketoan.test1', password: 'User@1234' })
+      .expect(201);
+    const accChange = await request(app.getHttpServer())
+      .post('/api/auth/first-change-password')
+      .set('Authorization', `Bearer ${accLogin.body.accessToken}`)
+      .send({ newPassword: 'NewAcc@2026', confirmPassword: 'NewAcc@2026' })
+      .expect(201);
+    accountantToken = accChange.body.accessToken;
 
     // 1. Sale creates a booking in CHOT_KHACH
     const bkRes = await request(app.getHttpServer())

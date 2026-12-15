@@ -16,6 +16,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { CurrencyInput } from '@/components/ui/currency-input';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
@@ -44,7 +45,8 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/context/AuthContext';
-import { apiRequest, formatVND, STAGE_META } from '@/lib/api';
+import { apiRequest, STAGE_META } from '@/lib/api';
+import { formatVND } from '@/lib/currency';
 import { queryKeys } from '@/lib/queryClient';
 
 const WORKFLOW_COLUMNS = [
@@ -751,14 +753,14 @@ export function WorkspaceBoardPage() {
                       }
                       className="h-8 text-xs sm:col-span-2"
                     />
-                    <Input
-                      type="number"
+                    <CurrencyInput
+                      format
                       required
                       min={1000}
-                      placeholder="Số tiền (đ)"
+                      placeholder="Số tiền (VNĐ)"
                       value={voucherForm.amount}
-                      onChange={(e) =>
-                        setVoucherForm({ ...voucherForm, amount: e.target.value })
+                      onValueChange={(val) =>
+                        setVoucherForm({ ...voucherForm, amount: val })
                       }
                       className="h-8 text-xs"
                     />
@@ -803,13 +805,13 @@ export function WorkspaceBoardPage() {
                     className="flex flex-wrap items-center gap-2 border-t border-emerald-200/70 pt-3"
                   >
                     <Wallet className="h-4 w-4 text-emerald-700" />
-                    <Input
-                      type="number"
+                    <CurrencyInput
+                      format
                       required
                       min={1000}
-                      placeholder="Nhập số tiền khách thanh toán (đ)"
+                      placeholder="Nhập số tiền khách thanh toán (VNĐ)"
                       value={paymentAmount}
-                      onChange={(e) => setPaymentAmount(e.target.value)}
+                      onValueChange={setPaymentAmount}
                       className="h-8 flex-1 text-xs"
                     />
                     <Button
@@ -836,14 +838,14 @@ export function WorkspaceBoardPage() {
                       }
                       className="h-8 text-xs sm:col-span-2"
                     />
-                    <Input
-                      type="number"
+                    <CurrencyInput
+                      format
                       required
                       min={1000}
-                      placeholder="Số tiền chi (đ)"
+                      placeholder="Số tiền chi (VNĐ)"
                       value={voucherForm.amount}
-                      onChange={(e) =>
-                        setVoucherForm({ ...voucherForm, amount: e.target.value })
+                      onValueChange={(val) =>
+                        setVoucherForm({ ...voucherForm, amount: val })
                       }
                       className="h-8 text-xs"
                     />
@@ -998,28 +1000,30 @@ export function WorkspaceBoardPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label>Tổng giá trị (đ)</Label>
-                <Input
-                  type="number"
+                <Label>Tổng giá trị (VNĐ)</Label>
+                <CurrencyInput
+                  format
                   required
+                  min={0}
                   value={newBooking.totalAmount}
-                  onChange={(e) =>
+                  onValueChange={(val) =>
                     setNewBooking({
                       ...newBooking,
-                      totalAmount: e.target.value,
+                      totalAmount: val,
                     })
                   }
                 />
               </div>
               <div className="space-y-1">
-                <Label>Tiền cọc dự kiến (đ)</Label>
-                <Input
-                  type="number"
+                <Label>Tiền cọc dự kiến (VNĐ)</Label>
+                <CurrencyInput
+                  format
+                  min={0}
                   value={newBooking.depositAmount}
-                  onChange={(e) =>
+                  onValueChange={(val) =>
                     setNewBooking({
                       ...newBooking,
-                      depositAmount: e.target.value,
+                      depositAmount: val,
                     })
                   }
                 />

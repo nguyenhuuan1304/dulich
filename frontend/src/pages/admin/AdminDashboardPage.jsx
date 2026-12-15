@@ -30,7 +30,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { apiRequest, formatMillions, formatVND } from '@/lib/api';
+import { apiRequest } from '@/lib/api';
+import { formatCompactVND, formatVND } from '@/lib/currency';
 import { queryKeys } from '@/lib/queryClient';
 
 const APPROVAL_TYPE_LABEL = {
@@ -122,21 +123,21 @@ export function AdminDashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Tổng Doanh thu ghi nhận"
-          value={formatMillions(data.kpis.totalRevenue)}
+          value={formatCompactVND(data.kpis.totalRevenue)}
           sub={formatVND(data.kpis.totalRevenue)}
           icon={DollarSign}
           accent="bg-sky-50 text-primary"
         />
         <KpiCard
           title="Tổng Chi phí vận hành"
-          value={formatMillions(data.kpis.totalExpense)}
+          value={formatCompactVND(data.kpis.totalExpense)}
           sub={formatVND(data.kpis.totalExpense)}
           icon={Wallet}
           accent="bg-amber-50 text-amber-700"
         />
         <KpiCard
           title="Lợi nhuận ròng"
-          value={formatMillions(data.kpis.netProfit)}
+          value={formatCompactVND(data.kpis.netProfit)}
           sub={`Biên lợi nhuận ${data.kpis.profitMargin}%`}
           icon={TrendingUp}
           accent="bg-emerald-50 text-emerald-700"
@@ -144,7 +145,7 @@ export function AdminDashboardPage() {
         <KpiCard
           title="Hồ sơ chờ Giám đốc duyệt"
           value={`${data.approvalCounts.totalPending} phiếu`}
-          sub={`Tổng giá trị: ${formatMillions(data.approvalCounts.pendingAmount)}`}
+          sub={`Tổng giá trị: ${formatCompactVND(data.approvalCounts.pendingAmount)}`}
           icon={Clock}
           accent="bg-orange-50 text-orange-600"
         />
@@ -177,58 +178,66 @@ export function AdminDashboardPage() {
           </CardHeader>
 
           <CardContent>
-            <div className="relative flex h-64 items-end justify-between gap-3 border-b border-border px-2 pt-6">
-              {data.monthlySeries.map((m, idx) => {
-                const revH = Math.max(8, Math.round((m.revenue / maxChartVal) * 185));
-                const expH = Math.max(8, Math.round((m.expense / maxChartVal) * 185));
-                const profH = Math.max(
-                  6,
-                  Math.round((Math.max(0, m.profit) / maxChartVal) * 185),
-                );
-                return (
-                  <div
-                    key={m.month}
-                    onMouseEnter={() => setHoveredIdx(idx)}
-                    onMouseLeave={() => setHoveredIdx(null)}
-                    className="group relative flex flex-1 flex-col items-center"
-                  >
-                    {hoveredIdx === idx && (
-                      <div className="absolute -top-14 z-10 w-44 rounded-xl bg-slate-900 px-3 py-2 text-[11px] text-white shadow-lg">
-                        <p className="font-bold text-sky-300">{m.label}</p>
-                        <p>Thu: {formatMillions(m.revenue)}</p>
-                        <p>Chi: {formatMillions(m.expense)}</p>
-                        <p className="font-semibold text-emerald-300">
-                          Lãi: {formatMillions(m.profit)}
-                        </p>
+            {data.monthlySeries.length === 0 ? (
+              <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
+                Chưa có giao dịch Thu / Chi theo tháng để hiển thị biểu đồ.
+              </div>
+            ) : (
+              <>
+                <div className="relative flex h-64 items-end justify-between gap-3 border-b border-border px-2 pt-6">
+                  {data.monthlySeries.map((m, idx) => {
+                    const revH = Math.max(8, Math.round((m.revenue / maxChartVal) * 185));
+                    const expH = Math.max(8, Math.round((m.expense / maxChartVal) * 185));
+                    const profH = Math.max(
+                      6,
+                      Math.round((Math.max(0, m.profit) / maxChartVal) * 185),
+                    );
+                    return (
+                      <div
+                        key={m.month}
+                        onMouseEnter={() => setHoveredIdx(idx)}
+                        onMouseLeave={() => setHoveredIdx(null)}
+                        className="group relative flex flex-1 flex-col items-center"
+                      >
+                        {hoveredIdx === idx && (
+                          <div className="absolute -top-14 z-10 w-44 rounded-xl bg-slate-900 px-3 py-2 text-[11px] text-white shadow-lg">
+                            <p className="font-bold text-sky-300">{m.label}</p>
+                            <p>Thu: {formatCompactVND(m.revenue)}</p>
+                            <p>Chi: {formatCompactVND(m.expense)}</p>
+                            <p className="font-semibold text-emerald-300">
+                              Lãi: {formatCompactVND(m.profit)}
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="flex items-end gap-1.5">
+                          <div
+                            style={{ height: `${revH}px` }}
+                            className="w-3.5 rounded-t-md bg-primary transition-all group-hover:bg-primary/85 sm:w-4"
+                          />
+                          <div
+                            style={{ height: `${expH}px` }}
+                            className="w-3.5 rounded-t-md bg-amber-400 transition-all group-hover:bg-amber-500 sm:w-4"
+                          />
+                          <div
+                            style={{ height: `${profH}px` }}
+                            className="w-3.5 rounded-t-md bg-emerald-500 transition-all group-hover:bg-emerald-600 sm:w-4"
+                          />
+                        </div>
                       </div>
-                    )}
-
-                    <div className="flex items-end gap-1.5">
-                      <div
-                        style={{ height: `${revH}px` }}
-                        className="w-3.5 rounded-t-md bg-primary transition-all group-hover:bg-primary/85 sm:w-4"
-                      />
-                      <div
-                        style={{ height: `${expH}px` }}
-                        className="w-3.5 rounded-t-md bg-amber-400 transition-all group-hover:bg-amber-500 sm:w-4"
-                      />
-                      <div
-                        style={{ height: `${profH}px` }}
-                        className="w-3.5 rounded-t-md bg-emerald-500 transition-all group-hover:bg-emerald-600 sm:w-4"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-2.5 flex justify-between px-2 text-xs font-semibold text-muted-foreground">
-              {data.monthlySeries.map((m) => (
-                <div key={m.month} className="flex-1 text-center">
-                  {m.label}
+                    );
+                  })}
                 </div>
-              ))}
-            </div>
+
+                <div className="mt-2.5 flex justify-between px-2 text-xs font-semibold text-muted-foreground">
+                  {data.monthlySeries.map((m) => (
+                    <div key={m.month} className="flex-1 text-center">
+                      {m.label}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -407,25 +416,36 @@ export function AdminDashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.salePerformance.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="py-2.5">
-                      <p className="text-xs font-semibold text-foreground">{s.fullName}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">
-                        {s.username}
-                      </p>
-                    </TableCell>
-                    <TableCell className="py-2.5 text-center text-xs font-semibold">
-                      {s.assignedLeadCount}
-                    </TableCell>
-                    <TableCell className="py-2.5 text-center text-xs font-semibold">
-                      {s.bookingCount}
-                    </TableCell>
-                    <TableCell className="py-2.5 text-right text-xs font-bold text-primary tabular-nums">
-                      {formatVND(s.totalSalesValue)}
+                {data.salePerformance.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={4}
+                      className="py-8 text-center text-xs text-muted-foreground"
+                    >
+                      Chưa có nhân viên Sale nào được tạo.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  data.salePerformance.map((s) => (
+                    <TableRow key={s.id}>
+                      <TableCell className="py-2.5">
+                        <p className="text-xs font-semibold text-foreground">{s.fullName}</p>
+                        <p className="font-mono text-[11px] text-muted-foreground">
+                          {s.username}
+                        </p>
+                      </TableCell>
+                      <TableCell className="py-2.5 text-center text-xs font-semibold">
+                        {s.assignedLeadCount}
+                      </TableCell>
+                      <TableCell className="py-2.5 text-center text-xs font-semibold">
+                        {s.bookingCount}
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right text-xs font-bold text-primary tabular-nums">
+                        {formatVND(s.totalSalesValue)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>

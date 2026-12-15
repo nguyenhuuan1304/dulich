@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { formatVND } from '../common/currency.utils';
 import {
   ApprovalStatus,
   ApprovalType,
@@ -886,7 +887,7 @@ export class ErpService {
           ? 'APPROVE_REQUEST'
           : 'REJECT_REQUEST',
         approval.code,
-        `${dto.decision} ${approval.title} (${approval.amount.toLocaleString('vi-VN')} đ)`,
+        `${dto.decision} ${approval.title} (${formatVND(approval.amount)})`,
         now,
       );
 
